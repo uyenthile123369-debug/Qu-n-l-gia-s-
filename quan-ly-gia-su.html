@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>Quản lý gia sư</title>
+<style>
+:root{--blue:#2563eb;--green:#10b981;--amber:#f59e0b;--red:#ef4444;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:96px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:30px;margin:8px 0 2px}
+h2{margin:0 0 12px;font-size:24px}
+h3{margin:0;font-size:20px}
+.sub{color:var(--mut);margin:0 0 16px}
+.mut{color:var(--mut)}
+a{color:var(--blue)}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.gap{gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer;background:#e2e8f0;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.btn.b{background:var(--blue);color:#fff}
+.btn.g{background:var(--green);color:#fff}
+.btn.go{background:#ecfdf5;color:#047857;border:2px solid #a7f3d0}
+.btn.bl{background:#dbeafe;color:#1e40af}
+.btn.y{background:#fef3c7;color:#b45309}
+.btn.r{background:#fee2e2;color:#b91c1c}
+.btn.o{background:#f97316;color:#fff}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.big{width:100%;padding:15px;font-size:17px;margin-top:10px;border-radius:14px}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.stat{background:#fff;border-radius:18px;padding:14px 16px;border-left:6px solid var(--blue);box-shadow:0 2px 10px rgba(15,23,42,.05);font-weight:600;color:#334155;cursor:pointer}
+.stat b{display:block;font-size:28px;margin-top:4px}
+.stat.s-blue{border-color:#3b82f6}.stat.s-blue b{color:#2563eb}
+.stat.s-amber{border-color:var(--amber)}.stat.s-amber b{color:#d97706}
+.stat.s-red{border-color:var(--red)}.stat.s-red b{color:#dc2626}
+.stat.s-green{border-color:var(--green)}.stat.s-green b{color:#16a34a;font-size:24px}
+.stat.wide{grid-column:1/-1;cursor:default}
+.stat.wide input{margin-top:8px}
+input,select,textarea{width:100%;min-width:0;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:#f8fafc;color:var(--ink);-webkit-appearance:none;appearance:none}
+input[type=date],input[type=month]{min-height:50px}
+select{background-image:linear-gradient(45deg,transparent 50%,#64748b 50%),linear-gradient(135deg,#64748b 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:36px}
+textarea{min-height:90px;resize:vertical}
+input.ro,input:disabled{background:#eef2f7;color:#475569}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff}
+label{display:block;font-weight:700;margin:14px 0 6px;color:#334155}
+.search{margin:8px 0 10px;background:#fff;border-radius:16px}
+.hint{color:var(--mut);font-size:14px;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip input{display:none}
+.chip span{display:inline-block;padding:9px 14px;border-radius:999px;background:#eef2f7;font-weight:700;cursor:pointer;color:#475569}
+.chip input:checked+span{background:var(--blue);color:#fff}
+.fchips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.fchips button{border:0;border-radius:999px;padding:8px 14px;font:600 14px inherit;font-family:inherit;background:#fff;color:#475569;cursor:pointer}
+.fchips button.on{background:var(--ink);color:#fff}
+.card{background:#fff;border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 2px 10px rgba(15,23,42,.05)}
+.card.dim{opacity:.65}
+.card p{margin:8px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{display:inline-block;padding:5px 14px;border-radius:999px;font-weight:700;font-size:15px}
+.pill.green{background:#dcfce7;color:#166534}
+.pill.amber{background:#fef3c7;color:#92400e}
+.pill.red{background:#fee2e2;color:#991b1b}
+.pill.gray{background:#e2e8f0;color:#475569}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav button{flex:1;border:0;background:none;padding:8px 2px;font:600 12px inherit;font-family:inherit;color:#64748b;cursor:pointer;border-radius:12px}
+.nav button span{display:block;font-size:22px}
+.nav button.on{color:var(--blue);background:#eff6ff}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:560px;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
+.toast{position:fixed;left:14px;right:14px;bottom:92px;max-width:520px;margin:0 auto;background:#0f172a;color:#fff;border-radius:14px;padding:12px 16px;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.toast button{border:0;background:#fff;color:#0f172a;font-weight:700;border-radius:9px;padding:7px 12px;cursor:pointer}
+.imgbox{background:#f1f5f9;border-radius:14px;padding:10px;text-align:center;min-height:120px}
+.imgbox img{max-width:100%;height:auto;border-radius:10px;display:block;margin:0 auto}
+.list-item{border-bottom:1px solid var(--line);padding:10px 0}
+.list-item:last-child{border:0}
+.bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.bars i{display:block;width:100%;background:var(--blue);border-radius:8px 8px 0 0;min-height:3px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+details summary{cursor:pointer;font-weight:700;padding:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<nav class="nav">
+  <button data-tab="students"><span>👩‍🎓</span>Học sinh</button>
+  <button data-tab="today"><span>📅</span>Hôm nay</button>
+  <button data-tab="rev"><span>💰</span>Doanh thu</button>
+  <button data-tab="settings"><span>⚙️</span>Cài đặt</button>
+</nav>
+<input type="file" id="importFile" accept="application/json" style="display:none">
+
+<script>
+(function(){
+'use strict';
+
+/* ========== Tiện ích ========== */
+const $=(s,e)=>(e||document).querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(Math.round(Number(n)||0)).toLocaleString('en-US')+'đ';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad2=n=>String(n).padStart(2,'0');
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())};
+const fmtDate=s=>{if(!s)return'';const p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+const ym=d=>d.slice(0,7);
+const fmtMonth=m=>{const p=m.split('-');return p[1]+'/'+p[0]};
+const noAccent=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const slug=s=>noAccent(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const DAYS=['CN','T2','T3','T4','T5','T6','T7'];
+
+/* ========== Dữ liệu ========== */
+const KEY='tutor_manager_v1';
+const BANKS=[['Vietcombank','970436'],['VietinBank','970415'],['BIDV','970418'],['Agribank','970405'],['MB Bank','970422'],['Techcombank','970407'],['ACB','970416'],['VPBank','970432'],['TPBank','970423'],['Sacombank','970403'],['HDBank','970437'],['VIB','970441'],['SHB','970443'],['OCB','970448'],['MSB','970426'],['SeABank','970440'],['Eximbank','970431'],['LPBank','970449'],['Nam A Bank','970428'],['Bac A Bank','970409']];
+const DEF_SET={org:'Lớp gia sư',bankBin:'',bankName:'',accNo:'',accName:'',thr:3,pkg:10,defaultFee:150000};
+let db=load();
+function norm(r){return{students:r.students||[],sessions:r.sessions||[],payments:r.payments||[],settings:Object.assign({},DEF_SET,r.settings||{})}}
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&Array.isArray(r.students))return norm(r)}catch(e){}return norm({})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Không lưu được dữ liệu (bộ nhớ trình duyệt đầy hoặc bị chặn)')}}
+const S=()=>db.settings;
+const stu=id=>db.students.find(s=>s.id===id);
+const sessOf=sid=>db.sessions.filter(x=>x.sid===sid).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+const paysOf=sid=>db.payments.filter(x=>x.sid===sid).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.ts-b.ts);
+const used=sid=>db.sessions.filter(x=>x.sid===sid).length;
+const remain=s=>(s.credit||0)-used(s.id);
+function lastDate(sid){const a=sessOf(sid);return a.length?a[a.length-1].date:''}
+function fmtRemain(r){return r>0?r+' buổi':(r===0?'Đã hết buổi':'Nợ '+(-r)+' buổi')}
+function badge(r){const c=r>S().thr?'green':(r>0?'amber':'red');return `<span class="pill ${c}">${esc(fmtRemain(r))}</span>`}
+function termSessions(sid){const all=sessOf(sid);const lp=paysOf(sid).slice(-1)[0];let t=lp?all.filter(x=>x.ts>lp.ts):all;if(!t.length)t=all.slice(-8);return t}
+
+/* ========== Trạng thái giao diện ========== */
+const ui={tab:'students',q:'',sort:'name',filter:'active',smonth:ym(todayStr()),rmonth:ym(todayStr()),day:todayStr()};
+let back=null;          // quay lại màn hình chi tiết sau khi lưu form
+let imgState=null;
+
+/* ========== Modal, toast ========== */
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.innerHTML='<div class="sheet">'+html+'</div>';m.addEventListener('mousedown',e=>{if(e.target===m){back=null;closeModal()}});document.body.appendChild(m);document.body.style.overflow='hidden'}
+function closeModal(){document.querySelectorAll('.modal').forEach(m=>m.remove());document.body.style.overflow=''}
+function done(){const b=back;back=null;render();if(b&&stu(b))detail(b);else closeModal()}
+let toastTimer;
+function toast(msg,label,fn){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.innerHTML='<span>'+esc(msg)+'</span>'+(label?'<button>'+esc(label)+'</button>':'');if(label)t.querySelector('button').onclick=()=>{t.remove();fn&&fn()};document.body.appendChild(t);clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.remove(),label?7000:2600)}
+
+/* ========== Thống kê & danh sách ========== */
+function stats(){const thr=S().thr;const act=db.students.filter(s=>s.status==='active');let low=0,out=0;act.forEach(s=>{const r=remain(s);if(r<=0)out++;else if(r<=thr)low++});
+  const t=todayStr();
+  return{total:act.length,low,out,
+    todayRev:db.payments.filter(p=>p.date===t).reduce((a,p)=>a+p.amount,0),
+    monthRev:db.payments.filter(p=>ym(p.date)===ui.smonth).reduce((a,p)=>a+p.amount,0)}}
+
+function listStudents(){
+  const thr=S().thr,q=noAccent(ui.q.trim().toLowerCase());
+  let a=db.students.filter(s=>{
+    if(q&&!noAccent(s.name.toLowerCase()).includes(q))return false;
+    const r=remain(s);
+    switch(ui.filter){
+      case'active':return s.status==='active';
+      case'low':return s.status==='active'&&r>0&&r<=thr;
+      case'out':return s.status==='active'&&r<=0;
+      case'inactive':return s.status!=='active';
+    }return true});
+  const given=s=>noAccent(s.name.trim().split(/\s+/).pop().toLowerCase());
+  const sorts={
+    name:(x,y)=>given(x).localeCompare(given(y))||x.name.localeCompare(y.name,'vi'),
+    low:(x,y)=>remain(x)-remain(y),
+    high:(x,y)=>remain(y)-remain(x),
+    newest:(x,y)=>(y.ts||0)-(x.ts||0),
+    recent:(x,y)=>lastDate(y.id).localeCompare(lastDate(x.id))
+  };
+  return a.sort(sorts[ui.sort]||sorts.name);
+}
+
+function card(s){
+  const r=remain(s),thr=S().thr,ls=lastDate(s.id);
+  const needs=s.status==='active'&&r<=thr;
+  const days=(s.days||[]).length?(s.days.slice().sort((a,b)=>(a||7)-(b||7)).map(d=>DAYS[d]).join(', ')):'';
+  return `<div class="card ${s.status!=='active'?'dim':''}">
+    <div class="row between"><h3>${esc(s.name)}</h3>${s.status!=='active'?'<span class="pill gray">'+(s.status==='paused'?'Tạm nghỉ':'Đã nghỉ')+'</span>':''}</div>
+    ${(s.parent||s.phone)?`<div class="mut" style="margin-top:4px">${esc(s.parent)}${s.parent&&s.phone?' · ':''}${s.phone?`<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>`:''}</div>`:''}
+    <p><b>Học phí:</b> ${money(s.fee)} / buổi</p>
+    <p><b>Còn lại:</b> ${badge(r)} ${ls?`<span class="mut" style="font-size:14px"> · học gần nhất ${fmtDate(ls)}</span>`:''}</p>
+    ${days?`<p class="mut" style="font-size:14px">Lịch học: ${days}</p>`:''}
+    <div class="btns">
+      <button class="btn g" data-act="add-session" data-id="${s.id}">Thêm buổi học</button>
+      <button class="btn go" data-act="pay" data-id="${s.id}">Đóng học phí</button>
+      ${needs?`<button class="btn o" data-act="remind" data-id="${s.id}">📷 Gửi phụ huynh</button>`:''}
+      <button class="btn bl" data-act="view" data-id="${s.id}">Xem</button>
+      <button class="btn y" data-act="edit-student" data-id="${s.id}">Sửa</button>
+      <button class="btn r" data-act="del-student" data-id="${s.id}">Xóa</button>
+    </div></div>`;
+}
+function listHTML(){const a=listStudents();if(!a.length)return '<div class="empty">'+(db.students.length?'Không có học sinh phù hợp.':'Chưa có học sinh nào.<br>Bấm “+ Thêm học sinh” để bắt đầu, hoặc vào Cài đặt để nạp dữ liệu mẫu.')+'</div>';return a.map(card).join('')}
+
+/* ========== Các tab ========== */
+function tabStudents(){
+  const st=stats(),thr=S().thr;
+  const F=[['active','Đang học'],['low','Sắp hết'],['out','Hết buổi'],['inactive','Đã nghỉ']];
+  const SO=[['name','Sắp xếp: Theo tên'],['low','Ít buổi còn lại nhất'],['high','Nhiều buổi còn lại nhất'],['newest','Mới thêm gần đây'],['recent','Vừa học gần đây']];
+  return `<h1>Học sinh</h1><p class="sub">Quản lý thông tin học sinh và học phí${S().org?' · '+esc(S().org):''}</p>
+  <button class="btn b big" style="margin-top:0" data-act="add-student">+ Thêm học sinh</button>
+  <div class="stats">
+    <div class="stat s-blue" data-act="filter" data-f="active">Tổng số học sinh:<b>${st.total}</b></div>
+    <div class="stat s-amber" data-act="filter" data-f="low">Sắp hết buổi (≤${thr}) 🔍:<b>${st.low}</b></div>
+    <div class="stat s-red" data-act="filter" data-f="out">Đã hết buổi học 🔍:<b>${st.out}</b></div>
+    <div class="stat s-green">Doanh thu hôm nay:<b>${money(st.todayRev)}</b></div>
+    <div class="stat s-blue wide">Doanh thu theo tháng:<input type="month" id="smonth" value="${ui.smonth}"><b>${money(st.monthRev)}</b></div>
+  </div>
+  <input id="q" class="search" placeholder="🔍 Tìm kiếm học sinh theo tên..." value="${esc(ui.q)}">
+  <select id="sort">${SO.map(o=>`<option value="${o[0]}" ${ui.sort===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  <div class="fchips" id="fchips">${chipsHTML()}</div>
+  <div id="list">${listHTML()}</div>`;
+}
+function chipsHTML(){return [['active','Đang học'],['low','Sắp hết'],['out','Hết buổi'],['inactive','Đã nghỉ'],['all','Tất cả']].map(f=>`<button data-act="filter" data-f="${f[0]}" class="${ui.filter===f[0]?'on':''}">${f[1]}</button>`).join('')}
+
+function tabToday(){
+  const d=new Date(ui.day+'T00:00:00'),wd=d.getDay();
+  const act=db.students.filter(s=>s.status==='active');
+  const sched=act.filter(s=>(s.days||[]).includes(wd));
+  const other=act.filter(s=>!(s.days||[]).includes(wd));
+  const row=s=>{
+    const has=db.sessions.find(x=>x.sid===s.id&&x.date===ui.day);const r=remain(s);
+    return `<div class="card"><div class="row between"><h3>${esc(s.name)}</h3>${badge(r)}</div>
+      <div class="mut" style="font-size:14px;margin-top:4px">${money(s.fee)} / buổi</div>
+      ${has?`<p style="color:#16a34a;font-weight:700">✓ Đã học ngày này${has.content?': <span style="font-weight:400;color:#334155">'+esc(has.content)+'</span>':''}</p>`:''}
+      <div class="btns">
+        ${has?`<button class="btn r" data-act="quick-undo" data-id="${s.id}">Hủy điểm danh</button><button class="btn y" data-act="edit-session" data-id="${s.id}" data-sess="${has.id}">Sửa nội dung</button>`
+              :`<button class="btn g" data-act="quick-att" data-id="${s.id}">✓ Điểm danh nhanh</button><button class="btn bl" data-act="add-session" data-id="${s.id}" data-date="${ui.day}">Ghi nội dung</button>`}
+        ${r<=S().thr?`<button class="btn o" data-act="remind" data-id="${s.id}">📷 Nhắc học phí</button>`:''}
+      </div></div>`};
+  return `<h1>Lịch hôm nay</h1><p class="sub">Điểm danh nhanh theo lịch học cố định</p>
+  <label style="margin-top:0">Ngày</label><input type="date" id="dayPick" value="${ui.day}">
+  <h3 style="margin:18px 0 4px">${DAYS[wd]==='CN'?'Chủ nhật':'Thứ '+(wd+1)} · ${sched.length} học sinh theo lịch</h3>
+  ${sched.length?sched.map(row).join(''):'<div class="empty">Không có học sinh nào theo lịch ngày này.<br>Đặt “Lịch học cố định” khi thêm/sửa học sinh.</div>'}
+  ${other.length?`<details><summary>Học sinh khác (học bù / ngoài lịch) · ${other.length}</summary>${other.map(row).join('')}</details>`:''}`;
+}
+
+function tabRev(){
+  const m=ui.rmonth;
+  const pm=db.payments.filter(p=>ym(p.date)===m).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  const total=pm.reduce((a,p)=>a+p.amount,0);
+  const sm=db.sessions.filter(x=>ym(x.date)===m);
+  // 6 tháng gần nhất
+  const months=[];{let [y,mo]=m.split('-').map(Number);for(let i=5;i>=0;i--){let yy=y,mm=mo-i;while(mm<1){mm+=12;yy--}months.push(yy+'-'+pad2(mm))}}
+  const vals=months.map(k=>db.payments.filter(p=>ym(p.date)===k).reduce((a,p)=>a+p.amount,0));
+  const mx=Math.max(1,...vals);
+  const perStu={};sm.forEach(x=>perStu[x.sid]=(perStu[x.sid]||0)+1);
+  const ps=Object.keys(perStu).map(id=>[stu(id),perStu[id]]).filter(a=>a[0]).sort((a,b)=>b[1]-a[1]);
+  return `<h1>Doanh thu</h1><p class="sub">Báo cáo học phí và số buổi dạy theo tháng</p>
+  <input type="month" id="rmonth" value="${m}">
+  <div class="stats">
+    <div class="stat s-green wide" style="cursor:default">Tổng thu tháng ${fmtMonth(m)}:<b>${money(total)}</b></div>
+    <div class="stat s-blue" style="cursor:default">Số lần đóng:<b>${pm.length}</b></div>
+    <div class="stat s-amber" style="cursor:default">Số buổi đã dạy:<b>${sm.length}</b></div>
+  </div>
+  <div class="card"><b>Doanh thu 6 tháng gần nhất</b>
+    <div class="bars">${vals.map((v,i)=>`<div><span>${v?Math.round(v/1000)+'k':''}</span><i style="height:${Math.max(2,Math.round(v/mx*100))}%"></i><span>${fmtMonth(months[i]).slice(0,2)}</span></div>`).join('')}</div></div>
+  <div class="card"><div class="row between"><b>Các lần đóng học phí</b><button class="btn sm bl" data-act="export-pay-csv">Xuất Excel/CSV</button></div>
+    ${pm.length?pm.map(p=>{const s=stu(p.sid);return `<div class="list-item"><div class="row between"><b>${esc(s?s.name:'(đã xóa)')}</b><b style="color:#16a34a">${money(p.amount)}</b></div>
+      <div class="mut" style="font-size:14px">${fmtDate(p.date)} · +${p.sessions} buổi · ${esc(p.method||'')}${p.note?' · '+esc(p.note):''}</div>
+      <div class="btns" style="margin-top:8px">${s?`<button class="btn sm go" data-act="receipt" data-id="${p.sid}" data-pay="${p.id}">📷 Biên nhận</button>`:''}<button class="btn sm r" data-act="del-pay" data-id="${p.sid}" data-pay="${p.id}">Xóa</button></div></div>`}).join(''):'<div class="empty">Chưa có khoản thu nào trong tháng này.</div>'}</div>
+  <div class="card"><b>Số buổi dạy theo học sinh</b>
+    ${ps.length?ps.map(a=>`<div class="list-item row between"><span>${esc(a[0].name)}</span><b>${a[1]} buổi</b></div>`).join(''):'<div class="empty">Chưa có buổi học nào trong tháng này.</div>'}</div>`;
+}
+
+function tabSettings(){
+  const s=S();
+  return `<h1>Cài đặt</h1><p class="sub">Thông tin hiển thị trên ảnh gửi phụ huynh và sao lưu dữ liệu</p>
+  <form class="card" data-form="settings">
+    <b>Thông tin gia sư</b>
+    <label>Tên hiển thị (trên ảnh biên nhận)</label><input name="org" value="${esc(s.org)}" placeholder="Ví dụ: Cô Lan – Gia sư Toán">
+    <label>Học phí mặc định / buổi (đ)</label><input name="defaultFee" type="number" inputmode="numeric" step="1000" value="${s.defaultFee}">
+    <label>Số buổi gia hạn mặc định (gợi ý khi nhắc học phí)</label><input name="pkg" type="number" inputmode="numeric" min="1" value="${s.pkg}">
+    <label>Cảnh báo “sắp hết buổi” khi còn ≤</label><input name="thr" type="number" inputmode="numeric" min="0" value="${s.thr}">
+    <hr style="border:0;border-top:1px solid var(--line);margin:20px 0 6px">
+    <b>Tài khoản nhận học phí (để tạo mã QR VietQR)</b>
+    <label>Ngân hàng</label>
+    <select id="bankSel"><option value="">-- Chọn ngân hàng --</option>${BANKS.map(b=>`<option value="${b[1]}" ${s.bankBin===b[1]?'selected':''}>${b[0]}</option>`).join('')}</select>
+    <label>Tên ngân hàng hiển thị</label><input name="bankName" id="bankName" value="${esc(s.bankName)}">
+    <label>Mã BIN ngân hàng (tự điền khi chọn; sửa tay nếu ngân hàng khác)</label><input name="bankBin" id="bankBin" inputmode="numeric" value="${esc(s.bankBin)}">
+    <label>Số tài khoản</label><input name="accNo" inputmode="numeric" value="${esc(s.accNo)}">
+    <label>Tên chủ tài khoản</label><input name="accName" value="${esc(s.accName)}" placeholder="NGUYEN VAN A">
+    <div class="hint">Mã QR được tải từ img.vietqr.io khi có mạng. Nếu không tải được, ảnh vẫn hiện đủ thông tin chuyển khoản dạng chữ.</div>
+    <button class="btn g big" type="submit">Lưu cài đặt</button>
+  </form>
+  <div class="card"><b>Dữ liệu</b>
+    <p class="mut" style="font-size:14px">Dữ liệu lưu ngay trong trình duyệt của thiết bị này. Hãy sao lưu thường xuyên để không mất khi đổi máy hoặc xóa dữ liệu trình duyệt.</p>
+    <div class="btns">
+      <button class="btn b" data-act="export-json">⬇ Sao lưu (JSON)</button>
+      <button class="btn bl" data-act="import-json">⬆ Khôi phục</button>
+      <button class="btn bl" data-act="export-stu-csv">Xuất DS học sinh (CSV)</button>
+      <button class="btn bl" data-act="export-pay-csv">Xuất học phí (CSV)</button>
+    </div>
+    <div class="btns" style="margin-top:18px">
+      <button class="btn y" data-act="demo">Nạp dữ liệu mẫu</button>
+      <button class="btn r" data-act="reset">Xóa toàn bộ dữ liệu</button>
+    </div></div>`;
+}
+
+function render(){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+  $('#app').innerHTML=ui.tab==='students'?tabStudents():ui.tab==='today'?tabToday():ui.tab==='rev'?tabRev():tabSettings();
+}
+
+/* ========== Form: học sinh ========== */
+function studentForm(id){
+  const s=id?stu(id):null;
+  const d=s||{name:'',parent:'',phone:'',fee:S().defaultFee,status:'active',note:'',days:[]};
+  const rem=s?remain(s):0;
+  modal(`<h2>${s?'Sửa học sinh':'Thêm học sinh'}</h2>
+  <form data-form="student" data-id="${id||''}">
+    <label style="margin-top:0">Tên học sinh *</label><input name="name" required value="${esc(d.name)}">
+    <label>Phụ huynh</label><input name="parent" value="${esc(d.parent)}">
+    <label>Số điện thoại / Zalo</label><input name="phone" inputmode="tel" value="${esc(d.phone)}">
+    <label>Học phí mỗi buổi (đ) *</label><input name="fee" type="number" inputmode="numeric" min="0" step="1000" required value="${d.fee}">
+    <label>${s?'Số buổi còn lại':'Số buổi đã đóng (còn lại ban đầu)'}</label><input name="rem" type="number" inputmode="numeric" step="1" value="${rem}">
+    <label>Lịch học cố định</label>
+    <div class="chips">${[1,2,3,4,5,6,0].map(n=>`<label class="chip" style="margin:0"><input type="checkbox" name="days" value="${n}" ${(d.days||[]).includes(n)?'checked':''}><span>${DAYS[n]}</span></label>`).join('')}</div>
+    <label>Trạng thái</label><select name="status"><option value="active" ${d.status==='active'?'selected':''}>Đang học</option><option value="paused" ${d.status==='paused'?'selected':''}>Tạm nghỉ</option><option value="left" ${d.status==='left'?'selected':''}>Đã nghỉ</option></select>
+    <label>Ghi chú</label><textarea name="note" placeholder="Lớp, trường, điểm mạnh/yếu...">${esc(d.note)}</textarea>
+    <button class="btn g big" type="submit">Lưu</button>
+    <button class="btn ghost big" type="button" data-act="cancel">Hủy bỏ</button>
+  </form>`);
+}
+
+/* ========== Form: buổi học ========== */
+function sessionForm(sid,sessId,date){
+  const s=stu(sid);const x=sessId?db.sessions.find(a=>a.id===sessId):null;
+  modal(`<h2>${x?'Sửa buổi học':'Ghi Nhận Buổi Học'}</h2>
+  <form data-form="session" data-sid="${sid}" data-id="${sessId||''}">
+    <label style="margin-top:0">Học sinh</label><input class="ro" disabled value="${esc(s.name)}">
+    <label>Ngày học</label><input type="date" name="date" required value="${x?x.date:(date||todayStr())}">
+    <label>Nội dung buổi học</label><textarea name="content" placeholder="Ví dụ: Ôn tập toán hình lớp 5, giải bài tập SGK trang 45...">${esc(x?x.content:'')}</textarea>
+    <label>Nhận xét / Bài tập về nhà (hiện trong báo cáo cho phụ huynh)</label><textarea name="hw" style="min-height:70px" placeholder="Ví dụ: Làm bài 3, 4 trang 46. Con tiếp thu tốt.">${esc(x?x.hw||'':'')}</textarea>
+    <button class="btn g big" type="submit">Lưu dữ liệu</button>
+    <button class="btn ghost big" type="button" data-act="cancel">Hủy bỏ</button>
+  </form>`);
+}
+
+/* ========== Form: đóng học phí ========== */
+function payForm(sid){
+  const s=stu(sid);const n0=Math.max(1,S().pkg||1);
+  modal(`<h2>Đóng Học Phí</h2>
+  <div class="mut">Học sinh: <b style="color:#334155">${esc(s.name)}</b> · hiện còn ${esc(fmtRemain(remain(s)))}</div>
+  <form data-form="pay" data-sid="${sid}">
+    <label>Số buổi đăng ký thêm</label><input id="pay-n" name="n" type="number" inputmode="numeric" min="1" step="1" required value="${n0}">
+    <label>Tổng số tiền thu (đ)</label><input id="pay-amt" name="amount" type="number" inputmode="numeric" min="0" step="1000" required value="${n0*s.fee}">
+    <div class="hint">Gợi ý dựa trên đơn giá: ${money(s.fee)} / buổi</div>
+    <label>Ngày nộp học phí</label><input type="date" name="date" required value="${todayStr()}">
+    <label>Hình thức</label><select name="method"><option>Tiền mặt</option><option>Chuyển khoản</option></select>
+    <label>Ghi chú biên nhận</label><textarea name="note" style="min-height:70px" placeholder="Ví dụ: Phụ huynh chuyển khoản ngân hàng, đóng tiền mặt..."></textarea>
+    <button class="btn g big" type="submit">Xác nhận đóng &amp; tạo biên nhận</button>
+    <button class="btn ghost big" type="button" data-act="cancel">Hủy bỏ</button>
+  </form>`);
+}
+
+/* ========== Chi tiết học sinh ========== */
+function detail(sid){
+  const s=stu(sid);if(!s){closeModal();return}
+  const ss=sessOf(sid).slice().reverse(),pp=paysOf(sid).slice().reverse();
+  const r=remain(s);
+  const days=(s.days||[]).length?s.days.slice().sort((a,b)=>(a||7)-(b||7)).map(d=>DAYS[d]).join(', '):'—';
+  modal(`<div class="row between"><h2 style="margin:0">${esc(s.name)}</h2><button class="btn sm ghost" data-act="close">✕</button></div>
+  <p style="margin:8px 0">${badge(r)} <span class="mut"> · ${money(s.fee)}/buổi</span></p>
+  <div class="mut" style="font-size:14px">${s.parent?'PH: '+esc(s.parent)+' · ':''}${s.phone?`<a href="tel:${esc(s.phone)}">${esc(s.phone)}</a> · `:''}Lịch: ${days}${s.note?'<br>Ghi chú: '+esc(s.note):''}</div>
+  <div class="btns">
+    <button class="btn g" data-act="add-session" data-from="detail" data-id="${sid}">Thêm buổi học</button>
+    <button class="btn go" data-act="pay" data-from="detail" data-id="${sid}">Đóng học phí</button>
+    <button class="btn o" data-act="remind" data-id="${sid}">📷 Nhắc học phí</button>
+    <button class="btn bl" data-act="report" data-id="${sid}">📷 Báo cáo buổi học</button>
+  </div>
+  <h3 style="margin:22px 0 4px">Buổi học (${ss.length})</h3>
+  ${ss.length?ss.map(x=>`<div class="list-item"><div class="row between"><b>${fmtDate(x.date)}</b><span><button class="btn sm y" data-act="edit-session" data-from="detail" data-id="${sid}" data-sess="${x.id}">Sửa</button> <button class="btn sm r" data-act="del-session" data-id="${sid}" data-sess="${x.id}">Xóa</button></span></div>
+    <div>${esc(x.content)||'<span class="mut">(chưa ghi nội dung)</span>'}</div>${x.hw?`<div class="mut" style="font-size:14px">📝 ${esc(x.hw)}</div>`:''}</div>`).join(''):'<div class="mut" style="padding:8px 0">Chưa có buổi học nào.</div>'}
+  <h3 style="margin:22px 0 4px">Lịch sử học phí (${pp.length}) · tổng ${money(pp.reduce((a,p)=>a+p.amount,0))}</h3>
+  ${pp.length?pp.map(p=>`<div class="list-item"><div class="row between"><b>${fmtDate(p.date)} · +${p.sessions} buổi</b><b style="color:#16a34a">${money(p.amount)}</b></div>
+    <div class="mut" style="font-size:14px">${esc(p.method||'')}${p.note?' · '+esc(p.note):''}</div>
+    <div class="btns" style="margin-top:6px"><button class="btn sm go" data-act="receipt" data-id="${sid}" data-pay="${p.id}">📷 Biên nhận</button><button class="btn sm r" data-act="del-pay" data-id="${sid}" data-pay="${p.id}">Xóa</button></div></div>`).join(''):'<div class="mut" style="padding:8px 0">Chưa có lần đóng học phí nào (số buổi ban đầu được nhập khi thêm học sinh).</div>'}`);
+}
+
+/* ========== Vẽ ảnh (canvas, không cần thư viện) ========== */
+const CW=800,PAD=48;
+const FF='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapT(ctx,text,maxW){
+  const out=[];String(text==null?'':text).split('\n').forEach(par=>{
+    let line='';
+    par.split(/\s+/).forEach(w=>{
+      if(!w)return;
+      const t=line?line+' '+w:w;
+      if(ctx.measureText(t).width<=maxW){line=t;return}
+      if(line){out.push(line);line=''}
+      if(ctx.measureText(w).width<=maxW){line=w;return}
+      let cur='';for(const ch of w){if(ctx.measureText(cur+ch).width>maxW){out.push(cur);cur=ch}else cur+=ch}
+      line=cur;
+    });
+    out.push(line);
+  });
+  return out.length?out:[''];
+}
+function layout(ctx,spec,qr,dry,H){
+  const font=(sz,w,it)=>{ctx.font=(it?'italic ':'')+(w||'400')+' '+sz+'px '+FF};
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  if(!dry){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,CW,H)}
+  const HH=172;
+  if(!dry){
+    const g=ctx.createLinearGradient(0,0,CW,HH);g.addColorStop(0,spec.c1);g.addColorStop(1,spec.c2);
+    ctx.fillStyle=g;ctx.fillRect(0,0,CW,HH);
+    ctx.fillStyle='rgba(255,255,255,.88)';font(24,'600');ctx.fillText(spec.org,PAD,56);
+    ctx.fillStyle='#fff';font(46,'800');ctx.fillText(spec.title,PAD,116);
+    ctx.fillStyle='rgba(255,255,255,.9)';font(22,'400');ctx.fillText(spec.subtitle,PAD,152);
+  }
+  let y=HH+26;
+  const innerW=CW-2*PAD;
+  spec.blocks.forEach(b=>{
+    switch(b.t){
+      case'space':y+=b.h;break;
+      case'kv':{
+        font(22,'600');const ls=wrapT(ctx,b.v,innerW-230);const rh=ls.length*30+20;
+        if(!dry){ctx.fillStyle='#64748b';font(22,'400');ctx.fillText(b.k,PAD,y+30);
+          ctx.fillStyle=b.color||'#0f172a';font(22,'600');ls.forEach((l,i)=>ctx.fillText(l,PAD+230,y+30+i*30));
+          ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PAD,y+rh-.5);ctx.lineTo(CW-PAD,y+rh-.5);ctx.stroke()}
+        y+=rh;break}
+      case'h':{
+        y+=16;if(!dry){ctx.fillStyle=b.color||'#0f172a';font(26,'800');ctx.fillText(b.text,PAD,y+26)}y+=46;break}
+      case'note':{
+        font(20,'400',true);const ls=wrapT(ctx,b.text,innerW);
+        if(!dry){ctx.fillStyle='#64748b';font(20,'400',true);ls.forEach((l,i)=>ctx.fillText(l,PAD,y+24+i*28))}
+        y+=ls.length*28+12;break}
+      case'list':{
+        if(!b.items.length){if(!dry){ctx.fillStyle='#94a3b8';font(21,'400',true);ctx.fillText('Chưa có buổi học nào',PAD,y+26)}y+=44;break}
+        b.items.forEach(it=>{
+          font(21,'400');const l1=wrapT(ctx,it.b,innerW-170);
+          let l2=[];if(it.c){font(19,'400',true);l2=wrapT(ctx,'📝 '+it.c,innerW-170)}
+          const rh=l1.length*28+l2.length*26+22;
+          if(!dry){ctx.fillStyle='#2563eb';font(21,'700');ctx.fillText(it.a,PAD,y+28);
+            ctx.fillStyle='#0f172a';font(21,'400');l1.forEach((l,i)=>ctx.fillText(l,PAD+170,y+28+i*28));
+            ctx.fillStyle='#64748b';font(19,'400',true);l2.forEach((l,i)=>ctx.fillText(l,PAD+170,y+28+l1.length*28+i*26));
+            ctx.strokeStyle='#f1f5f9';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PAD,y+rh-.5);ctx.lineTo(CW-PAD,y+rh-.5);ctx.stroke()}
+          y+=rh});
+        break}
+      case'amount':{
+        const bh=b.sub?170:130;
+        if(!dry){rr(ctx,PAD,y,innerW,bh,22);ctx.fillStyle=b.bg;ctx.fill();ctx.strokeStyle=b.fg;ctx.globalAlpha=.25;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1;
+          ctx.textAlign='center';ctx.fillStyle=b.fg;font(22,'700');ctx.fillText(b.label,CW/2,y+38);
+          font(58,'800');ctx.fillText(b.value,CW/2,y+100);
+          if(b.sub){font(22,'400');ctx.fillText(b.sub,CW/2,y+144)}
+          ctx.textAlign='left'}
+        y+=bh+24;break}
+      case'bank':{
+        const qh=qr?250:0;let qw=0;if(qr){qw=Math.min(300,Math.round(qr.width*(qh/qr.height)))}
+        const tx=PAD+22+(qr?qw+26:0),tw=CW-PAD-22-tx;
+        const tl=b.lines.map(l=>{font(22,'600');return[l[0],wrapT(ctx,l[1],tw)]});
+        let th=0;tl.forEach(t=>{th+=24+t[1].length*30+10});
+        const bh=Math.max(qh,th)+44;
+        if(!dry){rr(ctx,PAD,y,innerW,bh,22);ctx.fillStyle='#f8fafc';ctx.fill();ctx.strokeStyle='#e2e8f0';ctx.lineWidth=2;ctx.stroke();
+          if(qr)ctx.drawImage(qr,PAD+22,y+22,qw,qh);
+          let ty=y+30;
+          tl.forEach(t=>{ctx.fillStyle='#64748b';font(19,'400');ctx.fillText(t[0],tx,ty+16);ty+=24;
+            ctx.fillStyle='#0f172a';font(22,'700');t[1].forEach(l=>{ctx.fillText(l,tx,ty+22);ty+=30});ty+=10})}
+        y+=bh+20;break}
+      case'center':{
+        font(22,'400');const ls=wrapT(ctx,b.text,innerW);
+        if(!dry){ctx.textAlign='center';ctx.fillStyle=b.color||'#64748b';font(22,'400');ls.forEach((l,i)=>ctx.fillText(l,CW/2,y+24+i*30));ctx.textAlign='left'}
+        y+=ls.length*30+10;break}
+    }
+  });
+  y+=10;
+  if(spec.footer){
+    if(!dry){ctx.strokeStyle='#e2e8f0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PAD,y+.5);ctx.lineTo(CW-PAD,y+.5);ctx.stroke();
+      ctx.textAlign='center';ctx.fillStyle='#64748b';font(22,'600');ctx.fillText(spec.footer,CW/2,y+44);ctx.textAlign='left'}
+    y+=76;
+  } else y+=20;
+  return y;
+}
+function drawCard(spec,qr){
+  const tmp=document.createElement('canvas').getContext('2d');
+  const h=Math.ceil(layout(tmp,spec,qr,true));
+  const sc=2,c=document.createElement('canvas');c.width=CW*sc;c.height=h*sc;
+  const ctx=c.getContext('2d');ctx.scale(sc,sc);layout(ctx,spec,qr,false,h);
+  return c;
+}
+function loadImg(url){return new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';const t=setTimeout(()=>res(null),6000);i.onload=()=>{clearTimeout(t);res(i)};i.onerror=()=>{clearTimeout(t);res(null)};i.src=url})}
+
+/* ========== Nội dung ảnh ========== */
+function buildSpec(){
+  const {kind,sid,extra}=imgState;const s=stu(sid);if(!s)return null;
+  const st=S(),org=st.org||'Gia sư',r=remain(s);
+  if(kind==='receipt'){
+    const p=db.payments.find(x=>x.id===extra.payId);if(!p)return null;
+    return{org,title:'BIÊN NHẬN HỌC PHÍ',subtitle:'Ngày '+fmtDate(p.date),c1:'#059669',c2:'#10b981',name:'bien-nhan-'+slug(s.name)+'-'+p.date,
+      blocks:[{t:'kv',k:'Học sinh',v:s.name},{t:'kv',k:'Ngày nộp',v:fmtDate(p.date)},{t:'kv',k:'Hình thức',v:p.method||'—'},
+        {t:'kv',k:'Số buổi đăng ký',v:'+'+p.sessions+' buổi'},{t:'kv',k:'Đơn giá',v:money(s.fee)+' / buổi'},
+        p.note?{t:'kv',k:'Ghi chú',v:p.note}:null,
+        {t:'kv',k:'Còn lại hiện tại',v:fmtRemain(r),color:r>0?'#16a34a':'#dc2626'},
+        {t:'space',h:22},{t:'amount',label:'SỐ TIỀN ĐÃ THU',value:money(p.amount),sub:'Đã nhận đủ — xin cảm ơn phụ huynh',bg:'#ecfdf5',fg:'#047857'}].filter(Boolean),
+      footer:'Cảm ơn phụ huynh đã tin tưởng ❤'};
+  }
+  if(kind==='reminder'){
+    const n=Math.max(1,parseInt(extra.n)||st.pkg||1),amt=n*s.fee;
+    const list=termSessions(sid);const shown=list.slice(-12);
+    const d=new Date(),info=('HP '+noAccent(s.name)+' T'+pad2(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)).slice(0,50);
+    const blocks=[{t:'kv',k:'Học sinh',v:s.name},{t:'kv',k:'Số buổi còn lại',v:fmtRemain(r),color:r>st.thr?'#16a34a':(r>0?'#d97706':'#dc2626')},{t:'kv',k:'Đơn giá',v:money(s.fee)+' / buổi'},
+      {t:'h',text:'Các buổi đã học trong kỳ ('+list.length+')',color:'#b45309'}];
+    if(list.length>shown.length)blocks.push({t:'note',text:'… và '+(list.length-shown.length)+' buổi trước đó'});
+    blocks.push({t:'list',items:shown.map(x=>({a:fmtDate(x.date),b:x.content||'(Buổi học)',c:x.hw}))});
+    blocks.push({t:'space',h:20},{t:'amount',label:'ĐỀ NGHỊ ĐÓNG HỌC PHÍ',value:money(amt),sub:n+' buổi × '+money(s.fee),bg:'#fffbeb',fg:'#b45309'});
+    let qrUrl=null;
+    if(st.accNo){
+      const lines=[];if(st.bankName)lines.push(['Ngân hàng',st.bankName]);
+      lines.push(['Số tài khoản',st.accNo]);if(st.accName)lines.push(['Chủ tài khoản',st.accName]);
+      lines.push(['Nội dung chuyển khoản',info],['Số tiền',money(amt)]);
+      blocks.push({t:'bank',lines});
+      if(st.bankBin)qrUrl='https://img.vietqr.io/image/'+encodeURIComponent(st.bankBin)+'-'+encodeURIComponent(st.accNo)+'-compact2.png?amount='+amt+'&addInfo='+encodeURIComponent(info)+(st.accName?'&accountName='+encodeURIComponent(st.accName):'');
+    } else blocks.push({t:'center',text:'Phụ huynh vui lòng liên hệ giáo viên để đóng học phí.'});
+    return{org,title:'THÔNG BÁO HỌC PHÍ',subtitle:'Ngày '+fmtDate(todayStr()),c1:'#d97706',c2:'#f59e0b',name:'nhac-hoc-phi-'+slug(s.name)+'-'+todayStr(),blocks,qrUrl,footer:'Cảm ơn phụ huynh! Mọi thắc mắc xin liên hệ trực tiếp.'};
+  }
+  if(kind==='report'){
+    const m=extra.month||ym(todayStr());
+    let list=sessOf(sid).filter(x=>ym(x.date)===m),label='Tháng '+fmtMonth(m);
+    if(!list.length){list=sessOf(sid).slice(-8);label='Các buổi gần nhất'}
+    return{org,title:'BÁO CÁO BUỔI HỌC',subtitle:label,c1:'#1d4ed8',c2:'#3b82f6',name:'bao-cao-'+slug(s.name)+'-'+m,
+      blocks:[{t:'kv',k:'Học sinh',v:s.name},{t:'kv',k:'Số buổi đã học',v:list.length+' buổi'},{t:'kv',k:'Còn lại',v:fmtRemain(r),color:r>st.thr?'#16a34a':(r>0?'#d97706':'#dc2626')},
+        {t:'h',text:'Nội dung các buổi học',color:'#1d4ed8'},
+        {t:'list',items:list.map(x=>({a:fmtDate(x.date),b:x.content||'(Buổi học)',c:x.hw}))}],
+      footer:'Cảm ơn phụ huynh đã đồng hành cùng con ❤'};
+  }
+  return null;
+}
+
+async function refreshImage(){
+  const box=$('#imgbox');if(!box||!imgState)return;
+  const spec=buildSpec();if(!spec){box.textContent='Không tạo được ảnh (dữ liệu không còn).';return}
+  box.textContent='Đang tạo ảnh…';
+  const token=(imgState.token=(imgState.token||0)+1);
+  let qr=spec.qrUrl?await loadImg(spec.qrUrl):null;
+  if(!$('#imgbox')||imgState.token!==token)return;
+  let c=drawCard(spec,qr),url;
+  try{url=c.toDataURL('image/png')}catch(e){c=drawCard(spec,null);url=c.toDataURL('image/png');qr=null}
+  const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+  if(!$('#imgbox')||imgState.token!==token)return;
+  imgState.canvas=c;imgState.name=spec.name;imgState.title=spec.title;
+  imgState.file=blob?new File([blob],spec.name+'.png',{type:'image/png'}):null;
+  const note=(spec.qrUrl&&!qr)?'<div class="hint">Không tải được mã QR (có thể đang offline) — ảnh vẫn có đủ thông tin chuyển khoản.</div>':'';
+  box.innerHTML='<img alt="'+esc(spec.title)+'" src="'+url+'">'+note;
+}
+function showImage(kind,sid,extra){
+  imgState={kind,sid,extra:extra||{}};
+  const s=stu(sid);let ctl='',title='';
+  if(kind==='receipt')title='Biên nhận học phí';
+  if(kind==='reminder'){title='Nhắc học phí';
+    ctl=`<label style="margin-top:0">Số buổi đề nghị đóng</label><input id="rm-n" type="number" inputmode="numeric" min="1" value="${imgState.extra.n||S().pkg||10}">`+(S().accNo?'':'<div class="hint">💡 Vào Cài đặt → nhập tài khoản ngân hàng để ảnh có mã QR chuyển khoản.</div>')}
+  if(kind==='report'){title='Báo cáo buổi học';
+    ctl=`<label style="margin-top:0">Tháng</label><input id="rp-m" type="month" value="${imgState.extra.month||ym(todayStr())}">`}
+  modal(`<div class="row between"><h2 style="margin:0">${title}</h2><button class="btn sm ghost" data-act="close">✕</button></div>
+    <div class="mut" style="margin-bottom:6px">${esc(s.name)}</div>${ctl}
+    <div class="imgbox" id="imgbox" style="margin-top:12px">Đang tạo ảnh…</div>
+    <div class="btns"><button class="btn g" style="flex:1" data-act="share-img">📤 Gửi / Chia sẻ</button><button class="btn b" style="flex:1" data-act="dl-img">⬇ Tải ảnh</button></div>
+    <div class="hint">Bấm “Gửi / Chia sẻ” để mở Zalo, Messenger… ngay trên điện thoại.</div>`);
+  refreshImage();
+}
+function shareImg(){
+  if(!imgState||!imgState.file){toast('Ảnh chưa sẵn sàng, đợi một chút');return}
+  const f=imgState.file;
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:imgState.title}).catch(()=>{})}
+  else{dlFile(f,imgState.name+'.png');toast('Thiết bị không hỗ trợ chia sẻ trực tiếp — đã tải ảnh về máy')}
+}
+function dlFile(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+
+/* ========== Xuất / nhập dữ liệu ========== */
+function csv(rows){return '\ufeff'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\r\n')}
+function exportPayCsv(){
+  const rows=[['Ngày','Học sinh','Số buổi','Số tiền','Hình thức','Ghi chú']];
+  db.payments.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(p=>{const s=stu(p.sid);rows.push([fmtDate(p.date),s?s.name:'',p.sessions,p.amount,p.method||'',p.note||''])});
+  dlFile(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),'hoc-phi.csv');
+}
+function exportStuCsv(){
+  const rows=[['Tên','Phụ huynh','SĐT','Học phí/buổi','Còn lại','Trạng thái','Lịch học','Ghi chú']];
+  db.students.forEach(s=>rows.push([s.name,s.parent,s.phone,s.fee,remain(s),s.status,(s.days||[]).map(d=>DAYS[d]).join(' '),s.note]));
+  dlFile(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),'hoc-sinh.csv');
+}
+function exportJson(){dlFile(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'gia-su-sao-luu-'+todayStr()+'.json');toast('Đã tải file sao lưu')}
+function demo(){
+  if(db.students.length&&!confirm('Thêm dữ liệu mẫu vào dữ liệu hiện có?'))return;
+  const t=todayStr(),mk=(name,fee,credit,days,parent,phone)=>{const s={id:uid(),name,parent,phone,fee,credit,status:'active',note:'',days,ts:Date.now()};db.students.push(s);return s};
+  const a=mk('Phương Nghi',125000,8,[2,4],'Chị Hoa','0900000001'),b=mk('Kayla',150000,10,[1,3,5],'Anh Nam','0900000002'),c=mk('Thiện Mỹ',150000,5,[6],'Chị Mai','0900000003');
+  for(let i=0;i<9;i++){const d=new Date();d.setDate(d.getDate()-i*3-1);const ds=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());db.sessions.push({id:uid(),sid:b.id,date:ds,content:'Ôn tập toán lớp 5 – bài '+(9-i),hw:i%3===0?'Làm bài 3,4 trang '+(40+i):'',ts:Date.now()-i*1000})}
+  db.payments.push({id:uid(),sid:b.id,date:t,sessions:10,amount:1500000,method:'Chuyển khoản',note:'Phụ huynh chuyển khoản',ts:Date.now()-50000});
+  db.sessions.forEach(x=>{if(x.sid===b.id)x.ts=Date.now()-1000000+x.ts%1000});
+  save();render();toast('Đã nạp dữ liệu mẫu');
+}
+
+/* ========== Xử lý sự kiện ========== */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-tab]');
+  if(nav){ui.tab=nav.dataset.tab;render();window.scrollTo(0,0);return}
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,id=t.dataset.id,sess=t.dataset.sess,pay=t.dataset.pay;
+  const fromDetail=t.dataset.from==='detail';
+  switch(a){
+    case'close':back=null;closeModal();break;
+    case'cancel':done();break;
+    case'filter':ui.filter=t.dataset.f;render();break;
+    case'add-student':back=null;studentForm();break;
+    case'edit-student':back=null;studentForm(id);break;
+    case'del-student':{const s=stu(id);if(confirm('Xóa học sinh "'+s.name+'" cùng toàn bộ buổi học và lịch sử học phí? Không thể hoàn tác.')){db.students=db.students.filter(x=>x.id!==id);db.sessions=db.sessions.filter(x=>x.sid!==id);db.payments=db.payments.filter(x=>x.sid!==id);save();back=null;closeModal();render();toast('Đã xóa học sinh')}break}
+    case'view':back=null;detail(id);break;
+    case'add-session':back=fromDetail?id:null;sessionForm(id,null,t.dataset.date);break;
+    case'edit-session':back=fromDetail?id:null;sessionForm(id,sess);break;
+    case'del-session':if(confirm('Xóa buổi học này? Số buổi còn lại sẽ được cộng lại.')){db.sessions=db.sessions.filter(x=>x.id!==sess);save();render();detail(id);toast('Đã xóa buổi học')}break;
+    case'pay':back=fromDetail?id:null;payForm(id);break;
+    case'del-pay':{const p=db.payments.find(x=>x.id===pay);if(p&&confirm('Xóa khoản thu '+money(p.amount)+'? Số buổi đã cộng ('+p.sessions+') sẽ bị trừ lại.')){const s=stu(p.sid);if(s)s.credit-=p.sessions;db.payments=db.payments.filter(x=>x.id!==pay);save();render();if($('.modal')&&ui.tab==='students')detail(id);toast('Đã xóa khoản thu')}break}
+    case'receipt':showImage('receipt',id,{payId:pay});break;
+    case'remind':showImage('reminder',id,{});break;
+    case'report':showImage('report',id,{});break;
+    case'share-img':shareImg();break;
+    case'dl-img':if(imgState&&imgState.file){dlFile(imgState.file,imgState.name+'.png')}else toast('Ảnh chưa sẵn sàng');break;
+    case'quick-att':{
+      const s=stu(id),n={id:uid(),sid:id,date:ui.day,content:'',hw:'',ts:Date.now()};
+      db.sessions.push(n);save();render();
+      const r=remain(s);
+      toast(s.name+': đã điểm danh'+(r<=S().thr?' · còn '+fmtRemain(r):''),r<=S().thr?'Nhắc PH':'Hoàn tác',()=>{if(r<=S().thr){showImage('reminder',id,{})}else{db.sessions=db.sessions.filter(x=>x.id!==n.id);save();render()}});
+      break}
+    case'quick-undo':{const x=db.sessions.find(y=>y.sid===id&&y.date===ui.day);if(x){db.sessions=db.sessions.filter(y=>y.id!==x.id);save();render();toast('Đã hủy điểm danh')}break}
+    case'export-json':exportJson();break;
+    case'import-json':$('#importFile').click();break;
+    case'export-pay-csv':exportPayCsv();break;
+    case'export-stu-csv':exportStuCsv();break;
+    case'demo':demo();break;
+    case'reset':if(confirm('Xóa TOÀN BỘ dữ liệu? Nên sao lưu trước.')&&confirm('Chắc chắn xóa hết?')){db=norm({});save();render();toast('Đã xóa dữ liệu')}break;
+  }
+});
+
+document.addEventListener('submit',e=>{
+  const f=e.target;if(!f.dataset.form)return;e.preventDefault();
+  const v=new FormData(f),kind=f.dataset.form;
+  if(kind==='student'){
+    const id=f.dataset.id,rem=parseInt(v.get('rem'))||0;
+    const o={name:String(v.get('name')).trim(),parent:String(v.get('parent')).trim(),phone:String(v.get('phone')).trim(),fee:Math.max(0,parseInt(v.get('fee'))||0),status:v.get('status'),note:String(v.get('note')).trim(),days:v.getAll('days').map(Number)};
+    if(!o.name){toast('Hãy nhập tên học sinh');return}
+    if(id){const s=stu(id);Object.assign(s,o);s.credit=rem+used(id)}
+    else db.students.push(Object.assign({id:uid(),credit:rem,ts:Date.now()},o));
+    save();done();toast('Đã lưu học sinh');
+  }
+  else if(kind==='session'){
+    const sid=f.dataset.sid,id=f.dataset.id;
+    const o={date:v.get('date'),content:String(v.get('content')).trim(),hw:String(v.get('hw')).trim()};
+    if(!o.date){toast('Chọn ngày học');return}
+    if(id)Object.assign(db.sessions.find(x=>x.id===id),o);
+    else db.sessions.push(Object.assign({id:uid(),sid,ts:Date.now()},o));
+    save();const r=remain(stu(sid));done();
+    if(!id&&r<=S().thr)toast(stu(sid).name+' còn '+fmtRemain(r)+' — gửi nhắc học phí?','Tạo ảnh',()=>showImage('reminder',sid,{}));
+    else toast('Đã lưu buổi học');
+  }
+  else if(kind==='pay'){
+    const sid=f.dataset.sid,n=parseInt(v.get('n'))||0,amount=parseInt(v.get('amount'))||0;
+    if(n<1){toast('Số buổi phải từ 1 trở lên');return}
+    const p={id:uid(),sid,date:v.get('date'),sessions:n,amount,method:v.get('method'),note:String(v.get('note')).trim(),ts:Date.now()};
+    db.payments.push(p);stu(sid).credit+=n;save();back=null;render();showImage('receipt',sid,{payId:p.id});
+  }
+  else if(kind==='settings'){
+    const s=S();
+    s.org=String(v.get('org')).trim();s.defaultFee=parseInt(v.get('defaultFee'))||0;s.pkg=Math.max(1,parseInt(v.get('pkg'))||10);s.thr=Math.max(0,parseInt(v.get('thr'))||0);
+    s.bankName=String(v.get('bankName')).trim();s.bankBin=String(v.get('bankBin')).trim();s.accNo=String(v.get('accNo')).replace(/\s+/g,'');s.accName=String(v.get('accName')).trim();
+    save();render();toast('Đã lưu cài đặt');
+  }
+});
+
+let rmT;
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){ui.q=t.value;$('#list').innerHTML=listHTML()}
+  else if(t.id==='sort'){ui.sort=t.value;$('#list').innerHTML=listHTML()}
+  else if(t.id==='pay-n'){const amt=$('#pay-amt');if(amt&&amt.dataset.dirty!=='1'){const s=stu(t.form.dataset.sid);amt.value=(parseInt(t.value)||0)*s.fee}}
+  else if(t.id==='pay-amt'){t.dataset.dirty='1'}
+  else if(t.id==='rm-n'){clearTimeout(rmT);rmT=setTimeout(()=>{imgState.extra.n=parseInt(t.value)||1;refreshImage()},400)}
+  else if(t.id==='bankSel'){const o=t.options[t.selectedIndex];$('#bankBin').value=t.value;$('#bankName').value=t.value?o.text:''}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='smonth'&&t.value){ui.smonth=t.value;render()}
+  else if(t.id==='rmonth'&&t.value){ui.rmonth=t.value;render()}
+  else if(t.id==='dayPick'&&t.value){ui.day=t.value;render()}
+  else if(t.id==='rp-m'&&t.value){imgState.extra.month=t.value;refreshImage()}
+  else if(t.id==='sort'){ui.sort=t.value;$('#list').innerHTML=listHTML()}
+  else if(t.id==='importFile'&&t.files[0]){
+    const rd=new FileReader();
+    rd.onload=()=>{try{const r=JSON.parse(rd.result);if(!r||!Array.isArray(r.students))throw 0;if(confirm('Khôi phục sẽ GHI ĐÈ toàn bộ dữ liệu hiện tại ('+db.students.length+' học sinh) bằng bản sao lưu ('+r.students.length+' học sinh). Tiếp tục?')){db=norm(r);save();render();toast('Đã khôi phục dữ liệu')}}catch(x){toast('File sao lưu không hợp lệ')}t.value=''};
+    rd.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('click',e=>{ if(e.target.id==='fchips'){} });
+
+render();
+})();
+</script>
+</body>
+</html>
